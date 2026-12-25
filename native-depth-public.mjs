@@ -17,14 +17,13 @@ function result(value, error = false) {
 }
 
 /**
- * F#654 — measured 20/11 (300 preparations, 10 min): the readable same-time book refreshes about every 12.4 s and
- * sometimes skips one (24.9 s), while the freshness window is 15 s, so ~15 % of calls met a stale book (503).
- * A preparation that fails ONLY because the book is too old now waits for the next recorded book, before any
- * payment: a new preparation every FRESH_POLL_MS, for at most FRESH_WAIT_MS (longest measured wait 14.4 s +
- * one poll + one slow preparation). Any other error is never retried.
+ * F#654 / F#665 — measured 25/12 (24h n=4,622 BTC/ETH l2Book_REF gaps): p50=18.32 s, max=18.63 s, 0 > 22 s.
+ * Aligned to STALE_LIMIT_MS = 25000 (matching Python contracts.STALE_MS) and FRESH_WAIT_MS = 25000.
+ * A preparation that fails ONLY because the book is too old waits for the next recorded book, before any
+ * payment: a new preparation every FRESH_POLL_MS, for at most FRESH_WAIT_MS. Any other error is never retried.
  */
-export const STALE_LIMIT_MS = 15000;
-export const FRESH_WAIT_MS = 20000;
+export const STALE_LIMIT_MS = 25000;
+export const FRESH_WAIT_MS = 25000;
 export const FRESH_POLL_MS = 2000;
 
 export function isStaleOnly(response, now = Date.now()) {
@@ -62,7 +61,7 @@ export function assertNativeDepthPrepared(response, now = Date.now()) {
 export function withNativeDepthDelivery(response, now = Date.now()) {
   const original = response.result;
   const age = now - original.quality.book_time_ms;
-  const expired = !Number.isFinite(age) || age < -250 || age > 15000;
+  const expired = !Number.isFinite(age) || age < -250 || age > STALE_LIMIT_MS;
   return { ...response, result: { ...original,
     quality: { ...original.quality, age_ms: age, stale: expired,
       evaluation_mode: expired ? 'expired_after_payment' : 'live' },

@@ -34,7 +34,7 @@ The repository README and the sandbox's introspected tool catalog are separate.
 1. Publish the reviewed runtime, `public-repo/` documentation and lockfile to the public repository.
 2. In Glama **Repository**, use **Sync Server** and check the reported commit against GitHub.
 3. In **Dockerfile**, inspect the generated configuration, then build/test the intended commit. A metadata sync alone does not prove a successful build or release.
-4. Check build logs, the selected release and its introspected `tools/list`. Current v2.10.0 exposes `get_agent_manifest`, `get_liq_radar`, `swap_via_nattswap`, `get_native_depth`.
+4. Check build logs, the selected release and its introspected `tools/list`. Current v2.10.0 exposes `get_agent_manifest`, `get_liq_radar`, `swap_via_nattswap`, `get_native_depth`, `get_l2_archive_catalog`.
 
 ## Generated Dockerfile configuration
 

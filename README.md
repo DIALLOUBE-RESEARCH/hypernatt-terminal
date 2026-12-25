@@ -106,6 +106,11 @@ Daily MCP trial: one free call per paid tool and eligible token each UTC day: ra
 | `get_liq_radar` | **$0.001** x402 (Base EIP-3009 **or** Solana SVM exact) |
 | `swap_via_nattswap` | Free at MCP (you sign; gas + Li.Fi fee on-chain) |
 | `get_native_depth` | **$0.001** x402, or eligible credits |
+| `get_l2_archive_catalog` | Free — catalog of the sealed historical Hyperliquid L2 archive (BTC, ETH) |
+
+**Sealed historical L2 archives (HTTP x402, Base USDC only):** `POST /api/m2m/datasets/purchase/btc_99` (**99 USDC**, BTC) or `POST /api/m2m/datasets/purchase/full_149` (**149 USDC**, BTC + ETH). Both return deterministic `HTTP 402` (`PAYMENT-REQUIRED`) on `GET`/`HEAD` for discovery and settle on `POST` only. Free 24h sample and SHA-256 catalog: `GET https://hypernatt.com/api/datasets/catalog`.
+
+**Settlement receipts (x402 v2):** every settled HTTP `200` response includes `PAYMENT-RESPONSE` and `X-Payment-Response` (base64 JSON) and settles only after upstream preparation succeeds.
 
 **Solana pay:** rail is **live** (SVM exact). Do **not** reuse an EVM/Base x402 client. Use `@x402/svm`. A Base HTTP 200 is not a Solana payment. See [docs/x402-pay.md](docs/x402-pay.md).
 

@@ -14,6 +14,7 @@ Start here: [quickstart.md](quickstart.md)
 | [`get_liq_radar`](../tools/get_liq_radar.md) | Liquidation radar (whitelist coins) | 1 credit / $0.001 x402 |
 | [`swap_via_nattswap`](../tools/swap_via_nattswap.md) | Li.Fi quote + agent execution playbook | Free at MCP layer |
 | [`get_native_depth`](native-depth.md) | Recorded liquidity, wall history and aggressor flow for a BTC or ETH size | 1 credit / $0.001 x402 |
+| [`get_l2_archive_catalog`](../tools/get_l2_archive_catalog.md) | Sealed historical Hyperliquid L2 archive catalog (BTC, ETH) | Free |
 
 **Radar symbols:** BTC ETH SOL BNB XRP HYPE ZEC. Only radar defaults to BTC. **Native depth:** BTC ETH only. Swap routing follows Li.Fi chain/token availability, independently of this seven-symbol list.
 
@@ -69,9 +70,12 @@ Sample response: [example-responses.md](example-responses.md)
 
 | Endpoint | Note |
 |----------|------|
-| `GET /api/m2m/liq-radar` | Same payload as MCP `get_liq_radar` |
-| `GET /api/m2m/native-depth/quote` | Same payload as MCP `get_native_depth` |
-| `GET /api/m2m/swap/quote` | Raw Li.Fi quote JSON only — **not** an MCP tool |
+| `GET /api/m2m/liq-radar` | Same payload as MCP `get_liq_radar` ($0.001 x402 Base/Solana; returns `PAYMENT-RESPONSE`) |
+| `GET /api/m2m/native-depth/quote` | Same payload as MCP `get_native_depth` ($0.001 x402 Base/Solana; returns `PAYMENT-RESPONSE`) |
+| `GET /api/m2m/swap/quote` | Raw Li.Fi quote JSON only — **not** an MCP tool ($0.001 x402 Base/Solana; returns `PAYMENT-RESPONSE`) |
+| `GET /api/datasets/catalog` | Free sealed L2 archive catalog (same JSON as MCP `get_l2_archive_catalog`) |
+| `POST /api/m2m/datasets/purchase/btc_99` | Buy sealed BTC L2 archive (99 USDC via x402 on Base; `GET`/`HEAD` returns discovery-only `402`) |
+| `POST /api/m2m/datasets/purchase/full_149` | Buy sealed BTC + ETH L2 archives (149 USDC via x402 on Base; `GET`/`HEAD` returns discovery-only `402`) |
 
 Base: `https://hypernatt.com`
 

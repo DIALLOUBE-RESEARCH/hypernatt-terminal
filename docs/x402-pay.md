@@ -7,7 +7,7 @@ Two MCP tools cost **0.001 USDC per call** on **two rails**: `get_liq_radar` and
 - **Daily MCP trial:** one free call per paid tool, eligible token and client each UTC day: radar x 7 tokens plus native BTC/ETH = up to 9 independent slots. Read `trial_policy_v2` and `free_tier_status_v1` through the same MCP connection. The daily credit pool and intro slots are separate.
 - **Eligible credits:** one credit per call for each paid tool. Pass credits and swap-earned credits are associated with an EVM wallet; pass that address as `agent_wallet`. This is separate from the choice of Base or Solana for an x402 payment.
 - **Agent Pass:** the full manifest currently advertises $5 for 15,000 credits valid for 30 days. Swap-earned credits depend on eligible completed swaps and registration. Neither option is required for pay-per-call use.
-- **Free MCP tools:** `get_agent_manifest` and `swap_via_nattswap`. Signing a swap still incurs the route's on-chain costs; API payment does not pay swap gas or trading fees.
+- **Free MCP tools:** `get_agent_manifest`, `swap_via_nattswap`, and `get_l2_archive_catalog`. Signing a swap still incurs the route's on-chain costs; API payment does not pay swap gas or trading fees.
 
 Call `get_agent_manifest` with `{"detail":"full"}`, or GET `/api/m2m/agent/manifest?detail=full`, for `pass_program` and `quota_program`. The default compact catalog omits those blocks.
 
@@ -15,7 +15,9 @@ Call `get_agent_manifest` with `{"detail":"full"}`, or GET `/api/m2m/agent/manif
 
 On MCP, call the intended tool without `x_payment` first. If a trial or eligible credit covers it, no x402 payment is needed. Otherwise, payment requirements arrive in the tool result (`isError: true`, JSON text with `accepts[]`); the HTTP transport can still return 200. An x402-capable client must inspect that result, obtain the authorized payment and retry the same tool with `x_payment` (base64 JSON).
 
-Direct REST calls to `/api/m2m/liq-radar`, `/api/m2m/swap/quote` and `/api/m2m/native-depth/quote` return HTTP 402 when unpaid and without eligible access; they do not provide the MCP intro slots. Retry REST with `X-Payment` or `PAYMENT-SIGNATURE`. Native depth over REST takes a JSON body on POST, or the same fields as URL parameters on GET (`?symbol=ETH&side=buy&quantity_base=0.1&lookback_s=300`); invalid input answers 400 before any settlement. A connector or wallet installation alone does not guarantee automatic payment support in every client.
+Direct REST calls to `/api/m2m/liq-radar`, `/api/m2m/swap/quote` and `/api/m2m/native-depth/quote` return HTTP 402 when unpaid and without eligible access; they do not provide the MCP intro slots. Retry REST with `X-Payment` or `PAYMENT-SIGNATURE`. Every settled HTTP `200` response includes standard x402 v2 settlement receipt headers (`PAYMENT-RESPONSE` and `X-Payment-Response`, base64 JSON with `success`, `transaction`, `network`, `payer`) exposed via CORS, and settles only after upstream preparation succeeds (no charge on `400`/`502`/`503`). Native depth over REST takes a JSON body on POST, or the same fields as URL parameters on GET (`?symbol=ETH&side=buy&quantity_base=0.1&lookback_s=300`); invalid input answers 400 before any settlement. A connector or wallet installation alone does not guarantee automatic payment support in every client.
+
+One-off sealed L2 archive purchases (`POST /api/m2m/datasets/purchase/btc_99` at **99 USDC** and `POST /api/m2m/datasets/purchase/full_149` at **149 USDC**) accept Base (`eip155:8453`) USDC only. `GET` and `HEAD` on those URLs return a discovery-only `HTTP 402` challenge (`PAYMENT-REQUIRED`) and never verify or settle a payment.
 
 **Historical `get_liq_radar` Solana payment receipts (REST and MCP):**
 - **REST settle:** [36FvuTpq...](https://solscan.io/tx/36FvuTpqWiSoDLrs2xVRecehCmArdqptDXB8sHTfvJQSUCs7GY7CLhHwGHYwT4eXqqcgkroYheFcy5ajrUgdJLSg) (2026-09-05 UTC, slot 444415694)
@@ -50,8 +52,9 @@ If CDP returns `invalid_exact_svm_*`, `preflight_validation_failed`, `x402V2Paym
 ```bash
 curl -i https://hypernatt.com/api/m2m/liq-radar
 curl -i "https://hypernatt.com/api/m2m/native-depth/quote?symbol=ETH&side=buy&quantity_base=0.1"
+curl -i https://hypernatt.com/api/m2m/datasets/purchase/btc_99
 ```
 
-Read `accepts[]`. Pay one rail. Retry with `X-Payment` **or** `PAYMENT-SIGNATURE` (base64 JSON payload).
+Read `accepts[]` (or the base64 `PAYMENT-REQUIRED` header on `HEAD`). Pay one rail. Retry with `X-Payment` **or** `PAYMENT-SIGNATURE` (base64 JSON payload). Verify settlement from the returned `PAYMENT-RESPONSE` / `X-Payment-Response` header.
 
 Public MCP: `https://hypernatt.com/mcp/protocol` — start with `get_agent_manifest`, choose the tool for your task, and follow its returned payment requirements. Supply `x_payment` only when payment is needed.

@@ -1,6 +1,6 @@
 # CDP Bazaar / AgentKit — historique et verification du catalogue
 
-La section suivante est un constat date du **2026-08-07**, pas une verification actuelle des annuaires. Le catalogue MCP actuel contient six outils : voir [reference.md](reference.md). Les trois outils de contexte d'execution Hyperliquid sont accessibles par MCP ; ils ne sont pas trois nouvelles URLs REST Bazaar.
+La section suivante est un constat date du **2026-08-07**, pas une verification actuelle des annuaires. Le catalogue MCP actuel contient cinq outils (v2.10.0) : voir [reference.md](reference.md). Les routes HTTP payantes actives sont `/api/m2m/liq-radar`, `/api/m2m/swap/quote`, `/api/m2m/native-depth/quote`, et les achats d'archives L2 `/api/m2m/datasets/purchase/{btc_99,full_149}` (Base USDC uniquement).
 
 **Verdict 2026-08-07 :** le **vrai** CDP Bazaar (discovery x402 HTTP) est
 **deja fait** — pas une soumission formulaire MCP a refaire.

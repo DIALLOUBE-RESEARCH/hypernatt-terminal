@@ -13,8 +13,8 @@ function prepared(now = Date.now()) {
 
 test('freshness boundaries and recorded provenance are enforced', () => {
   const now = 1789714806000;
-  for (const age of [-250, 0, 14999, 15000]) assert.doesNotThrow(() => assertNativeDepthPrepared(prepared(now - age), now));
-  for (const age of [-251, 15001, 100000]) assert.throws(() => assertNativeDepthPrepared(prepared(now - age), now));
+  for (const age of [-250, 0, 18500, 24999, 25000]) assert.doesNotThrow(() => assertNativeDepthPrepared(prepared(now - age), now));
+  for (const age of [-251, 25001, 100000]) assert.throws(() => assertNativeDepthPrepared(prepared(now - age), now));
   for (const change of [
     x => { x.result.quality.source_kind = 'fixture'; },
     x => { x.result.quality.stale = true; },
@@ -51,7 +51,10 @@ test('fresh preparation is delivered; delayed settlement is labelled expired', a
   assert.equal(charges, 1);
   assert.equal(out.structuredContent.result.delivery.within_age_window, true);
   const before = prepared(1789714806000);
-  const delayed = withNativeDepthDelivery(before, 1789714821001);
+  const stillFresh = withNativeDepthDelivery(before, 1789714806000 + 18500);
+  assert.equal(stillFresh.result.quality.stale, false);
+  assert.equal(stillFresh.result.quality.evaluation_mode, 'live');
+  const delayed = withNativeDepthDelivery(before, 1789714806000 + STALE_LIMIT_MS + 1);
   assert.equal(delayed.result.quality.stale, true);
   assert.equal(delayed.result.quality.evaluation_mode, 'expired_after_payment');
   assert.equal(delayed.result.quality.book_time_ms, before.result.quality.book_time_ms);
@@ -70,14 +73,14 @@ function tool(responses, options = {}) {
 }
 const STALE = { ok: false, error: 'native_depth_stale', message: 'Recorded book expired' };
 
-test('F#654 constants come from the 20/11 measurement and keep the 15 s promise', () => {
-  assert.equal(STALE_LIMIT_MS, 15000);
-  assert.equal(FRESH_WAIT_MS, 20000);
+test('F#654/F#665 constants match 24h Hyperliquid REF cadence (25 s freshness & wait)', () => {
+  assert.equal(STALE_LIMIT_MS, 25000);
+  assert.equal(FRESH_WAIT_MS, 25000);
   assert.equal(FRESH_POLL_MS, 2000);
   const now = 1789714806000;
   assert.equal(isStaleOnly(STALE, now), true);
-  assert.equal(isStaleOnly(prepared(now - 15001), now), true);
-  assert.equal(isStaleOnly(prepared(now - 15000), now), false);
+  assert.equal(isStaleOnly(prepared(now - 25001), now), true);
+  assert.equal(isStaleOnly(prepared(now - 25000), now), false);
   for (const other of [{ ok: false, error: 'native_depth_unavailable' }, { ok: false, error: 'native_depth_oversize' },
     { ok: false, error: 'invalid_book' }, { ok: false, error: 'unsupported_symbol' }, { ok: true, result: { ok: true } }, null, undefined]) {
     assert.equal(isStaleOnly(other, now), false);
@@ -85,7 +88,7 @@ test('F#654 constants come from the 20/11 measurement and keep the 15 s promise'
 });
 
 test('F#654 stale then fresh: waits, delivers a fresh book, charges once', async () => {
-  for (const first of [STALE, () => prepared(Date.now() - 15500)]) {
+  for (const first of [STALE, () => prepared(Date.now() - (STALE_LIMIT_MS + 500))]) {
     const t = tool([first, STALE, () => prepared()]);
     const out = await t.run();
     assert.equal(out.isError, undefined);
